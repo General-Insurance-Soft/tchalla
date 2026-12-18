@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 
-import { fetchSearchedContacts } from "../../../lib/service/model";
+import { fetchSearchedContacts, getPolicyByContact } from "../../../lib/service/model";
 
 
 export default function PaymentForm({
@@ -19,6 +19,9 @@ export default function PaymentForm({
     setSmsSent,
     savePayment,
     setContactId,
+    contactId,
+    policyId,
+    setPolicyId,
     firstName,
     setFirstName,
     secondName,
@@ -36,6 +39,9 @@ export default function PaymentForm({
 
     const [searchText, setSearchText] = useState('');
     const [searchedContacts, setSearchedContacts] = useState([]);
+    const [policies, setPolicies] = useState([]);
+    const [policiesLoading, setPoliciesLoading] = useState(false);
+    const [policiesError, setPoliciesError] = useState('');
     const dropdownRef = useRef(null);
     const searchInputRef = useRef(null);
 
@@ -50,14 +56,49 @@ export default function PaymentForm({
     useEffect(() => {
         const delayDebounce = setTimeout(() => {
             const fetchContacts = async () => {
+                if (!searchText.trim()) {
+                    setSearchedContacts([]);
+                    return;
+                }
                 let res = await fetchSearchedContacts(searchText);
-                setSearchedContacts(res);
+                setSearchedContacts(Array.isArray(res) ? res : []);
             };
             fetchContacts();
         }, 500); // Wait 500ms after user stops typing
 
         return () => clearTimeout(delayDebounce);
     }, [searchText]);
+
+    useEffect(() => {
+        let isCurrent = true;
+
+        const fetchPolicies = async () => {
+            if (!contactId) {
+                setPolicies([]);
+                setPoliciesError('');
+                setPoliciesLoading(false);
+                return;
+            }
+
+            setPoliciesLoading(true);
+            setPoliciesError('');
+            const result = await getPolicyByContact(contactId);
+            if (!isCurrent) return;
+
+            if (Array.isArray(result)) {
+                setPolicies(result);
+            } else {
+                setPolicies([]);
+                setPoliciesError(result?.message || 'Could not load policies for this customer.');
+            }
+            setPoliciesLoading(false);
+        };
+
+        fetchPolicies();
+        return () => {
+            isCurrent = false;
+        };
+    }, [contactId]);
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -97,6 +138,9 @@ export default function PaymentForm({
         setPaymentDate('');
         setSmsSent('');
         setContactId('');
+        setPolicyId('');
+        setPolicies([]);
+        setPoliciesError('');
     }
 
     return (
@@ -175,8 +219,13 @@ export default function PaymentForm({
                                                                             setThirdName(c.last_name);
                                                                             setPhoneNumber(c.phone);
                                                                             setContactId(c.id);
+                                                                            setPolicyId('');
+                                                                            setPolicies([]);
                                                                             setSecondName(c.second_name);
                                                                             setIdNumber(c.id_number);
+                                                                            setEmail(c.email || '');
+                                                                            setSearchText('');
+                                                                            setSearchedContacts([]);
                                                                         }}
                                                                         onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#f5f5f5")}
                                                                         onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#fff")}
@@ -216,6 +265,35 @@ export default function PaymentForm({
                                     ""
                                 }
 
+                            </div>
+
+                            <div className="col-md-6">
+                                <label htmlFor="paymentPolicy">Policy being paid for:</label>
+                                <select
+                                    id="paymentPolicy"
+                                    className="form-select"
+                                    value={policyId ?? ''}
+                                    onChange={(event) => setPolicyId(event.target.value)}
+                                    disabled={!contactId || policiesLoading || policies.length === 0}
+                                    required
+                                >
+                                    <option value="">
+                                        {!contactId
+                                            ? "Select a customer first"
+                                            : policiesLoading
+                                                ? "Loading policies..."
+                                                : "Select a policy"}
+                                    </option>
+                                    {policies.map((policy) => (
+                                        <option key={policy.id} value={policy.id}>
+                                            {policy.policy_number} ({policy.start_date} - {policy.end_date})
+                                        </option>
+                                    ))}
+                                </select>
+                                {policiesError && <div className="text-danger mt-1" role="alert">{policiesError}</div>}
+                                {contactId && !policiesLoading && !policiesError && policies.length === 0 && (
+                                    <div className="text-muted mt-1">No policies found for this customer.</div>
+                                )}
                             </div>
 
                             <div className="col-md-4">

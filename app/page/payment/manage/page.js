@@ -17,6 +17,7 @@ const Page = () => {
     const paymentStatusModalRef = useRef(null);
 
     const [contactId, setContactId] = useState(null);
+    const [policyId, setPolicyId] = useState('');
     const [referenceNumber, setReferenceNumber] = useState("");
     const [paymentMode, setPaymentMode] = useState("");
     const [amount, setAmount] = useState(0);
@@ -173,7 +174,17 @@ const Page = () => {
             amount: amount,
             payment_date: paymentDate,
             sms_sent: smsSent,
-            contact_id: contactId
+            contact_id: contactId,
+            policy_id: policyId
+        }
+
+        if (!contactId || !policyId) {
+            setMessageStatus("Select a customer and a policy before saving the payment.");
+            if (paymentStatusModalRef.current) {
+                const modal = new window.bootstrap.Modal(paymentStatusModalRef.current);
+                modal.show();
+            }
+            return;
         }
 
         let saveRes = {};
@@ -324,6 +335,7 @@ const Page = () => {
                                                                     <button type="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop" style={{ marginRight: "10px" }} className="btn btn-info" onClick={() => {
                                                                         setPaymentAction("edit");
                                                                         setContactId(payment.contact_id);
+                                                                        setPolicyId(payment.policy_id ?? '');
                                                                         setReferenceNumber(payment.reference_number);
                                                                         setPaymentMode(payment.payment_mode);
                                                                         setAmount(payment.amount);
@@ -379,6 +391,8 @@ const Page = () => {
                 savePayment={savePayment}
                 setContactId={setContactId}
                 contactId={contactId}
+                policyId={policyId}
+                setPolicyId={setPolicyId}
                 firstName={firstName}
                 setFirstName={setFirstName}
                 secondName={secondName}

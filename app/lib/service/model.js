@@ -358,6 +358,46 @@ export const deleteContactGroupById = async (id) => {
     return await dataDeleteById(`${baseServerUrl}/contact-service/api/v1/contact-group/delete?id=${id}`, "Contact group delete");
 }
 
+const eventCalendarUrl = `${baseServerUrl}/user-service/api/v1/event-calendar`;
+
+export const getEventCalendarCountries = async () => {
+    return await dataFetch(`${eventCalendarUrl}/countries`, "event calendar countries");
+}
+
+export const getBusinessCalendars = async () => {
+    return await dataFetch(`${eventCalendarUrl}/calendars`, "business calendars");
+}
+
+export const createBusinessCalendar = async (data) => {
+    return await dataPost(`${eventCalendarUrl}/calendars`, data, "calendar create", "POST");
+}
+
+export const updateBusinessCalendar = async (id, data) => {
+    return await dataPost(`${eventCalendarUrl}/calendars/${id}`, data, "calendar update", "PUT");
+}
+
+export const deleteBusinessCalendar = async (id) => {
+    return await dataDeleteById(`${eventCalendarUrl}/calendars/${id}`, "calendar delete");
+}
+
+export const getCalendarEvents = async (from, to, calendarId) => {
+    const params = new URLSearchParams({ from, to });
+    if (calendarId) params.set("calendarId", calendarId);
+    return await dataFetch(`${eventCalendarUrl}/events?${params.toString()}`, "calendar events");
+}
+
+export const createCalendarEvent = async (data) => {
+    return await dataPost(`${eventCalendarUrl}/events`, data, "calendar event create", "POST");
+}
+
+export const updateCalendarEvent = async (id, data) => {
+    return await dataPost(`${eventCalendarUrl}/events/${id}`, data, "calendar event update", "PUT");
+}
+
+export const deleteCalendarEvent = async (id) => {
+    return await dataDeleteById(`${eventCalendarUrl}/events/${id}`, "calendar event delete");
+}
+
 export const fetchSearchedContacts = async (keyword) => {
     return await dataPost(`${baseServerUrl}/contact-service/api/v1/contact/search?keyword=${keyword}`, [], "contact search", "POST");
 };
