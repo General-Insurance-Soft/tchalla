@@ -312,6 +312,10 @@ export const getContactList = async (page, size) => {
     return await dataFetch(`${baseServerUrl}/contact-service/api/v1/contact/get-contacts?page=${page}&size=${size}`, "contact list get");
 }
 
+export const getContactById = async (id) => {
+    return await dataFetch(`${baseServerUrl}/contact-service/api/v1/contact/get?id=${id}`, "contact get");
+}
+
 const createContactFormData = (data, files) => {
     const formData = new FormData();
     formData.append("data", new Blob([JSON.stringify(data)], { type: "application/json" }));

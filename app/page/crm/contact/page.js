@@ -7,6 +7,7 @@ import ConctactGroup from "./contact-group";
 //getContactList
 import {
     deleteContactById,
+    getContactById,
     getContactList,
     saveContact,
     updateContact
@@ -122,6 +123,42 @@ const Page = () => {
             return;
         }
         setCustomerData(res);
+    };
+
+    const openEditContact = async (row) => {
+        const contactDetails = await getContactById(row.id);
+        if (!contactDetails || contactDetails.message) {
+            setMessageStatus(contactDetails?.message || "Could not load contact details.");
+            if (contactCaptureStatusModalRef.current) {
+                const modal = new window.bootstrap.Modal(contactCaptureStatusModalRef.current);
+                modal.show();
+            }
+            return;
+        }
+
+        setShowEditForm(true);
+        setFirstName(row["first_name"]);
+        setSecondName(row["second_name"]);
+        setThirdName(row["last_name"]);
+        setPhoneNumber(row["phone"]);
+        setEmail(row["email"]);
+        setGender(row["gender"]);
+        setAddress(row["address"].address);
+        setCountryCode(row["address"].country_code);
+        setAdministrativeArea(row["address"].administrative_area);
+        setKraPin(row["kra_pin"]);
+        setIdentificationCardId(row["id_number"]);
+        setCurrentSelectedElement({
+            ...row,
+            id_card: contactDetails.id_card,
+            kra_number: contactDetails.kra_number
+        });
+        setAltAction(null);
+        setAltActionName("");
+        setCustomerGroup(row["contact_group"].map(group => ({
+            value: group.id,
+            label: group.name
+        })));
     };
 
 
@@ -401,30 +438,7 @@ const Page = () => {
                                                                 :
                                                                 <td>
                                                                     <button type="button" style={{ marginRight: "10px" }} className="btn btn-info"
-                                                                        onClick={
-                                                                            () => {
-                                                                                setShowEditForm(true);
-                                                                                setFirstName(row["first_name"]);
-                                                                                setSecondName(row["second_name"]);
-                                                                                setThirdName(row["last_name"]);
-                                                                                setPhoneNumber(row["phone"]);
-                                                                                setEmail(row["email"]);
-                                                                                setGender(row["gender"]);
-                                                                                setAddress(row["address"].address);
-                                                                                setCountryCode(row["address"].country_code);
-                                                                                setAdministrativeArea(row["address"].administrative_area);
-                                                                                setKraPin(row["kra_pin"]);
-                                                                                setIdentificationCardId(row["id_number"]);
-                                                                                setCurrentSelectedElement(row);
-                                                                                setAltAction(null);
-                                                                                setAltActionName("");
-                                                                                setCustomerGroup(row["contact_group"].map(group => ({
-                                                                                    value: group.id,
-                                                                                    label: group.name
-                                                                                })));
-                                                                            }
-
-                                                                        }
+                                                                        onClick={() => openEditContact(row)}
                                                                     >
                                                                         <i className="bi bi-pencil-square"></i></button>
                                                                     <button type="button" className="btn btn-danger"
