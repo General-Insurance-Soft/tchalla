@@ -3,7 +3,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import CustomerForm from "./customer_form";
 import withAuth from "../../../lib/service/with_auth";
-import DocumentHolder from "../../../lib/components/ui/utils/document_holder";
 import ConctactGroup from "./contact-group";
 //getContactList
 import {
@@ -321,7 +320,6 @@ const Page = () => {
                                 passportIdFileInputKey={passportIdFileInputKey}
                                 kraIdFileInputKey={kraIdFileInputKey}
                             />
-                            <DocumentHolder />
                             <div className="text-center mb-3">
                                 <div className="d-flex justify-content-center">
                                     <button className="btn btn-primary me-2" onClick={
@@ -494,7 +492,6 @@ const Page = () => {
                                             passportIdFileInputKey={passportIdFileInputKey}
                                             kraIdFileInputKey={kraIdFileInputKey}
                                         />
-                                        <DocumentHolder />
                                         <div className="text-center mb-3">
                                             <div className="d-flex justify-content-center">
                                                 <button className="btn btn-primary me-2" onClick={
