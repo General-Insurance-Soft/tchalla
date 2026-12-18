@@ -14,7 +14,7 @@ export default function SettingSubMenu() {
                         <i className="bi bi-circle"></i><span>General</span>
                     </Link>
                 </li>
-                <li>
+                {/* <li>
                     <Link className="nav-link" href="/page/roles">
                         <i className="bi bi-circle"></i><span>Roles</span>
                     </Link>
@@ -23,7 +23,7 @@ export default function SettingSubMenu() {
                     <Link className="nav-link" href="/page/users">
                         <i className="bi bi-circle"></i><span>Users</span>
                     </Link>
-                </li>
+                </li> */}
             </ul>
         </li>
     )
