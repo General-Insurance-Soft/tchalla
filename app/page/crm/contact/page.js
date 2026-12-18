@@ -6,7 +6,12 @@ import withAuth from "../../../lib/service/with_auth";
 import DocumentHolder from "../../../lib/components/ui/utils/document_holder";
 import ConctactGroup from "./contact-group";
 //getContactList
-import { getContactList, saveContact, updateContact, deleteContactById } from "../../../lib/service/model";
+import {
+    deleteContactById,
+    getContactList,
+    saveContact,
+    updateContact
+} from "../../../lib/service/model";
 import ContactStatusModal from './contact-status-message.js';
 
 const Page = () => {
@@ -37,6 +42,8 @@ const Page = () => {
     let [identificationCardId, setIdentificationCardId] = useState('');
     let [currentSelectedElement, setCurrentSelectedElement] = useState({});
     let [selectedFiles, setSelectedFiles] = useState([]);
+    let [passportIdFileInputKey, setPassportIdFileInputKey] = useState(0);
+    let [kraIdFileInputKey, setKraIdFileInputKey] = useState(0);
 
 
     useEffect(() => {
@@ -135,6 +142,9 @@ const Page = () => {
         setCustomerGroup([]);
         setKraPin('');
         setIdentificationCardId('');
+        setSelectedFiles([]);
+        setPassportIdFileInputKey((key) => key + 1);
+        setKraIdFileInputKey((key) => key + 1);
         setAltAction(null);
         setAltActionName(null);
     }
@@ -169,20 +179,29 @@ const Page = () => {
         }
 
         let saveRes = null;
+        let contactSaved = false;
 
         if (action == "update") {
-            saveRes = await updateContact(data, id);
+            saveRes = await updateContact(data, id, selectedFiles);
             setMessageStatus(saveRes.message);
+            contactSaved = saveRes?.message === "Contact updated successfully";
         } else {
-            saveRes = await saveContact(data);
+            saveRes = await saveContact(data, selectedFiles);
             //check if saveRes contains userId, then save was successful (userId in saveRes means the save was successful) saveRes.userId might throw an error if saveRes is null
             //so we need to check if saveRes is not null before checking for saveRes.userId
             if (saveRes && saveRes.userId) {
-                setMessageStatus("User saved successfully");
+                setMessageStatus("Contact saved successfully");
+                contactSaved = true;
             } else {
                 setMessageStatus(saveRes.message);
             }
 
+        }
+
+        if (contactSaved && selectedFiles.length > 0) {
+            setSelectedFiles([]);
+            setPassportIdFileInputKey((key) => key + 1);
+            setKraIdFileInputKey((key) => key + 1);
         }
 
         // Show the ProposalStatusModal
@@ -299,6 +318,8 @@ const Page = () => {
                                 setIdentificationCardId={setIdentificationCardId}
                                 saveContactData={saveContactData}
                                 selectedFiles={selectedFiles} setSelectedFiles={setSelectedFiles}
+                                passportIdFileInputKey={passportIdFileInputKey}
+                                kraIdFileInputKey={kraIdFileInputKey}
                             />
                             <DocumentHolder />
                             <div className="text-center mb-3">
@@ -469,6 +490,9 @@ const Page = () => {
                                             saveContactData={saveContactData}
                                             currentSelectedContact={currentSelectedElement}
                                             setAltAction={setAltAction} setAltActionName={setAltActionName}
+                                            selectedFiles={selectedFiles} setSelectedFiles={setSelectedFiles}
+                                            passportIdFileInputKey={passportIdFileInputKey}
+                                            kraIdFileInputKey={kraIdFileInputKey}
                                         />
                                         <DocumentHolder />
                                         <div className="text-center mb-3">

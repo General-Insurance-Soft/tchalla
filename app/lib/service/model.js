@@ -312,16 +312,30 @@ export const getContactList = async (page, size) => {
     return await dataFetch(`${baseServerUrl}/contact-service/api/v1/contact/get-contacts?page=${page}&size=${size}`, "contact list get");
 }
 
-export const saveContact = async (data) => {
-    return await dataPost(`${baseServerUrl}/contact-service/api/v1/contact/create`, data, "Contact save", "POST");
+const createContactFormData = (data, files) => {
+    const formData = new FormData();
+    formData.append("data", new Blob([JSON.stringify(data)], { type: "application/json" }));
+    files.forEach((file) => formData.append("files", file));
+    return formData;
 }
 
-export const updateContact = async (data, id) => {
-    return await dataPost(`${baseServerUrl}/contact-service/api/v1/contact/update?id=${id}`, data, "Contact update", "PUT");
+export const saveContact = async (data, files = []) => {
+    return await dataPost(`${baseServerUrl}/contact-service/api/v1/contact/create`, createContactFormData(data, files), "Contact save", "POST");
+}
+
+export const updateContact = async (data, id, files = []) => {
+    return await dataPost(`${baseServerUrl}/contact-service/api/v1/contact/update?id=${id}`, createContactFormData(data, files), "Contact update", "PUT");
 }
 
 export const deleteContactById = async (id) => {
     return await dataDeleteById(`${baseServerUrl}/contact-service/api/v1/contact/delete?id=${id}`, "Contact delete");
+}
+
+export const deleteContactFile = async (contactId, fileField) => {
+    return await dataDeleteById(
+        `${baseServerUrl}/contact-service/api/v1/contact/${contactId}/documents/${encodeURIComponent(fileField)}`,
+        `contact file delete (${fileField})`
+    );
 }
 
 export const saveContactGroup = async (data) => {
