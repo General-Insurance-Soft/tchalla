@@ -42,7 +42,8 @@ let dataFetch = async (url, dataName) => {
             }
 
             return {
-                message: `Could not fetch data: ${errorMessage}`
+                message: `Could not fetch data: ${errorMessage}`,
+                error: `Could not fetch data: ${errorMessage}`
             };
         }
 
@@ -51,7 +52,8 @@ let dataFetch = async (url, dataName) => {
     } catch (error) {
         console.error(`Error getting ${dataName}:`, error);
         let returnVal = {
-            "message": "Error getting data"
+            "message": "Error getting data",
+            "error": "Error getting data"
         };
 
         return returnVal;
@@ -98,7 +100,8 @@ let dataPost = async (url, data, dataName, method) => {
             }
 
             return {
-                message: `Could not post data: ${errorMessage}`
+                message: `Could not post data: ${errorMessage}`,
+                error: `Could not post data: ${errorMessage}`
             };
         }
 
@@ -107,7 +110,8 @@ let dataPost = async (url, data, dataName, method) => {
     } catch (error) {
         console.error(`Error posting:  ${dataName}:`, error);
         let returnVal = {
-            "message": "Error posting data"
+            "message": "Error posting data",
+            "error": "Error posting data"
         };
 
         return returnVal;
@@ -148,7 +152,8 @@ let dataDeleteById = async (url, dataName) => {
             }
 
             return {
-                message: `Could not delete data: ${errorMessage}`
+                message: `Could not delete data: ${errorMessage}`,
+                error: `Could not delete data: ${errorMessage}`
             };
         }
 
@@ -157,7 +162,8 @@ let dataDeleteById = async (url, dataName) => {
     } catch (error) {
         console.error(`Error getting ${dataName}:`, error);
         let returnVal = {
-            "message": "Error getting data"
+            "message": "Error getting data",
+            "error": "Error getting data"
         };
 
         return returnVal;
@@ -350,6 +356,15 @@ export const getContactGroupList = async (page, size) => {
     return await dataFetch(`${baseServerUrl}/contact-service/api/v1/contact-group/get-list?page=${page}&size=${size}`, "contact group list");
 }
 
+export const getContactGroupContactIds = async (groupId) => {
+    return await dataFetch(`${baseServerUrl}/contact-service/api/v1/contact-group/get-contact-ids?id=${groupId}`, "contact group contacts");
+}
+
+export const getContactsByIds = async (contactIds) => {
+    const ids = Array.isArray(contactIds) ? contactIds.join(",") : contactIds;
+    return await dataFetch(`${baseServerUrl}/contact-service/api/v1/contact/get-contacts-by-ids?contactIds=${encodeURIComponent(ids)}`, "contacts by ids");
+}
+
 export const updateContactGroup = async (data, id) => {
     return await dataPost(`${baseServerUrl}/contact-service/api/v1/contact-group/update?id=${id}`, data, "Contact group update", "PUT");
 }
@@ -414,6 +429,44 @@ export const updateSmsSettings = async (id, data) => {
 
 export const deleteSmsSettings = async (id) => {
     return await dataDeleteById(`${smsSettingsUrl}/${id}`, "SMS settings delete");
+}
+
+const smsUrl = `${baseServerUrl}/user-service/api/v1/sms`;
+
+export const getSmsTemplates = async () => {
+    return await dataFetch(`${smsUrl}/templates`, "SMS templates");
+}
+
+export const createSmsTemplate = async (data) => {
+    return await dataPost(`${smsUrl}/templates`, data, "SMS template create", "POST");
+}
+
+export const updateSmsTemplate = async (id, data) => {
+    return await dataPost(`${smsUrl}/templates/${id}`, data, "SMS template update", "PUT");
+}
+
+export const deleteSmsTemplate = async (id) => {
+    return await dataDeleteById(`${smsUrl}/templates/${id}`, "SMS template delete");
+}
+
+export const getSmsCampaigns = async () => {
+    return await dataFetch(`${smsUrl}/campaigns`, "SMS campaigns");
+}
+
+export const sendSmsCampaign = async (data) => {
+    return await dataPost(`${smsUrl}/campaigns/send`, data, "SMS campaign send", "POST");
+}
+
+export const scheduleSmsCampaign = async (data) => {
+    return await dataPost(`${smsUrl}/campaigns/scheduled`, data, "SMS campaign schedule", "POST");
+}
+
+export const cancelSmsCampaign = async (id) => {
+    return await dataDeleteById(`${smsUrl}/campaigns/${id}`, "SMS campaign cancel");
+}
+
+export const getSmsBalance = async () => {
+    return await dataFetch(`${smsUrl}/balance`, "SMS balance");
 }
 
 const generalSettingsUrl = `${baseServerUrl}/user-service/api/v1/general-settings`;
