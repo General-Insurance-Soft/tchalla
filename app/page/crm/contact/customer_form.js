@@ -108,6 +108,11 @@ export default function CustomerForm({
         setFilePreviews((currentPreviews) => currentPreviews.filter((item) => item.fileName !== preview.fileName));
     };
 
+    const openContactFile = (event, fileUrl) => {
+        event.preventDefault();
+        window.open(fileUrl, "_blank", "noopener,noreferrer");
+    };
+
     const removeSavedContactFile = async (contactField) => {
         const result = await deleteContactFile(currentSelectedContact.id, contactField);
         if (result?.message === "Contact document deleted successfully") {
@@ -345,10 +350,12 @@ export default function CustomerForm({
 
                         </div>
                     </div>
+                    <h6 className="tc-card-header mt-3">Scanned file copies</h6>
+                    <hr />
                     {filePreviews.length > 0 && (
-                        <div className="row mt-3">
+                        <div className="row">
                             {filePreviews.map((preview) => (
-                                <div className="col-md-6" key={preview.fileName}>
+                                <div className="col-sm-6" key={preview.fileName}>
                                     <div className="card">
                                         <div className="card-body">
                                             <h6 className="card-subtitle mb-2 text-muted">
@@ -357,27 +364,31 @@ export default function CustomerForm({
                                             {preview.type.startsWith("image/") ? (
                                                 <Image
                                                     src={preview.url}
-                                                    alt={`${preview.fileKind} preview`}
+                                                    alt="image preview"
                                                     width={800}
                                                     height={480}
                                                     unoptimized
-                                                    style={{ width: "100%", height: "240px", objectFit: "contain" }}
+                                                    style={{ width: "100%", height: "300px", marginTop: 10, objectFit: "contain" }}
                                                 />
                                             ) : (
                                                 <iframe
                                                     src={`${preview.url}#toolbar=0&navpanes=0&scrollbar=0`}
-                                                    title={`${preview.fileKind} PDF preview`}
+                                                    title="pdf preview"
                                                     width="100%"
-                                                    height="240"
+                                                    height="300px"
                                                 />
                                             )}
-                                            <button
-                                                type="button"
-                                                className="btn btn-sm btn-outline-danger mt-2"
-                                                onClick={(event) => removeQueuedDocument(event, preview)}
-                                            >
-                                                Remove
-                                            </button>
+                                            <hr />
+                                            <div className="d-flex justify-content-center gap-2">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-secondary"
+                                                    onClick={(event) => removeQueuedDocument(event, preview)}
+                                                    aria-label={`Remove ${preview.fileKind} preview`}
+                                                >
+                                                    <i className="bi bi-trash3-fill"></i>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -385,66 +396,51 @@ export default function CustomerForm({
                         </div>
                     )}
                     {action === "edit" && (
-                        <div className="row mt-3">
-                            <div className="col-12">
-                                <h6>Contact documents</h6>
-                                {documentMessage && <p role="status">{documentMessage}</p>}
-                                {contactDocuments.length === 0 && !documentMessage
-                                    ? <p>No passport/ID or KRA pin documents uploaded.</p>
-                                    : (
-                                        <ul className="list-group">
-                                            {contactDocuments.map((document) => (
-                                                <li
-                                                    className="list-group-item d-flex justify-content-between align-items-center"
-                                                    key={document.field}
-                                                >
-                                                    <span>
-                                                        <strong>{document.label}</strong>
-                                                        <br />
+                        <div className="row">
+                            {documentMessage && <p role="status">{documentMessage}</p>}
+                            {contactDocuments.length === 0 && !documentMessage
+                                ? <p>No passport/ID or KRA pin documents uploaded.</p>
+                                : contactDocuments.map((document) => {
+                                    const isPdf = document.document_name.toLowerCase().endsWith(".pdf");
+                                    return (
+                                        <div className="col-sm-6" key={document.field}>
+                                            <div className="card">
+                                                <div className="card-body">
+                                                    <h6 className="card-subtitle mb-2 text-muted">
                                                         {document.document_name}
-                                                    </span>
-                                                    <span>
-                                                        <a
-                                                            className="btn btn-sm btn-outline-primary me-2"
-                                                            href={document.download_url}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                        >
-                                                            Open
-                                                        </a>
+                                                    </h6>
+                                                    <Image
+                                                        src={isPdf ? "/img/file_thum.webp" : "/img/img_thumbnail.svg"}
+                                                        width={200}
+                                                        height={300}
+                                                        className="card-img-top"
+                                                        alt={isPdf ? "pdf preview" : "image preview"}
+                                                    />
+                                                    <hr />
+                                                    <div className="d-flex justify-content-center gap-2">
                                                         <button
                                                             type="button"
-                                                            className="btn btn-sm btn-outline-danger"
-                                                            onClick={() => removeSavedContactFile(document.field)}
+                                                            className="btn btn-primary me-2"
+                                                            onClick={(event) => openContactFile(event, document.download_url)}
+                                                            aria-label={`Open ${document.label}`}
                                                         >
-                                                            Delete
+                                                            <i className="bi bi-download"></i>
                                                         </button>
-                                                    </span>
-                                                    <div className="mt-2">
-                                                        {document.document_name?.toLowerCase().endsWith(".pdf") ? (
-                                                            <iframe
-                                                                src={`${document.download_url}#toolbar=0&navpanes=0&scrollbar=0`}
-                                                                title={`${document.label} PDF preview`}
-                                                                width="100%"
-                                                                height="240"
-                                                            />
-                                                        ) : (
-                                                            <Image
-                                                                src={document.download_url}
-                                                                alt={`${document.label} preview`}
-                                                                width={800}
-                                                                height={480}
-                                                                unoptimized
-                                                                style={{ width: "100%", height: "240px", objectFit: "contain" }}
-                                                            />
-                                                        )}
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-secondary"
+                                                            onClick={() => removeSavedContactFile(document.field)}
+                                                            aria-label={`Delete ${document.label}`}
+                                                        >
+                                                            <i className="bi bi-trash3-fill"></i>
+                                                        </button>
                                                     </div>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
                             </div>
-                        </div>
                     )}
                 </div>
             </div>
