@@ -416,6 +416,24 @@ export const deleteSmsSettings = async (id) => {
     return await dataDeleteById(`${smsSettingsUrl}/${id}`, "SMS settings delete");
 }
 
+const generalSettingsUrl = `${baseServerUrl}/user-service/api/v1/general-settings`;
+
+export const getGeneralSettings = async (section) => {
+    return await dataFetch(`${generalSettingsUrl}/${section}`, `${section} settings`);
+}
+
+export const createGeneralSettings = async (section, data) => {
+    return await dataPost(`${generalSettingsUrl}/${section}`, data, `${section} settings create`, "POST");
+}
+
+export const updateGeneralSettings = async (section, id, data) => {
+    return await dataPost(`${generalSettingsUrl}/${section}/${id}`, data, `${section} settings update`, "PUT");
+}
+
+export const deleteGeneralSettings = async (section, id) => {
+    return await dataDeleteById(`${generalSettingsUrl}/${section}/${id}`, `${section} settings delete`);
+}
+
 export const fetchSearchedContacts = async (keyword) => {
     return await dataPost(`${baseServerUrl}/contact-service/api/v1/contact/search?keyword=${keyword}`, [], "contact search", "POST");
 };

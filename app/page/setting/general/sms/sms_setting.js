@@ -18,14 +18,34 @@ const weekDays = [
     { value: "SUNDAY", label: "Sunday" }
 ];
 
+const fallbackTimeZones = [
+    "Africa/Nairobi",
+    "Africa/Johannesburg",
+    "America/Chicago",
+    "America/Los_Angeles",
+    "America/New_York",
+    "Asia/Dubai",
+    "Asia/Kolkata",
+    "Asia/Singapore",
+    "Australia/Sydney",
+    "Europe/London",
+    "Europe/Paris",
+    "Pacific/Auckland"
+];
+
+const timeZoneOptions = [...new Set([
+    "UTC",
+    ...(typeof Intl.supportedValuesOf === "function"
+        ? Intl.supportedValuesOf("timeZone")
+        : fallbackTimeZones)
+])].sort((a, b) => a.localeCompare(b));
+
 const createDefaultSettings = () => ({
     enabled: false,
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
     sendWindowStart: "08:00",
     sendWindowEnd: "20:00",
     blockedDays: [],
-    sendOnPublicHolidays: false,
-    sendOnCalendarEvents: false,
     birthdayMessagesEnabled: false,
     policyExpiryRemindersEnabled: false,
     policyExpiryDaysBefore: 7,
@@ -102,8 +122,6 @@ export default function SmsSetting() {
             sendWindowStart: form.sendWindowStart,
             sendWindowEnd: form.sendWindowEnd,
             blockedDays: form.blockedDays,
-            sendOnPublicHolidays: form.sendOnPublicHolidays,
-            sendOnCalendarEvents: form.sendOnCalendarEvents,
             birthdayMessagesEnabled: form.birthdayMessagesEnabled,
             policyExpiryRemindersEnabled: form.policyExpiryRemindersEnabled,
             policyExpiryDaysBefore: Number(form.policyExpiryDaysBefore),
@@ -180,16 +198,21 @@ export default function SmsSetting() {
                                 <div className="row g-3">
                                     <div className="col-md-6">
                                         <label className="form-label" htmlFor="sms-timezone">Time zone</label>
-                                        <input
+                                        <select
                                             id="sms-timezone"
-                                            className="form-control"
+                                            className="form-select"
                                             value={form.timeZone}
                                             onChange={(event) => updateForm("timeZone", event.target.value)}
-                                            placeholder="Africa/Nairobi"
-                                            maxLength={64}
                                             required
-                                        />
-                                        <div className="form-text">Use a time zone such as Africa/Nairobi or Europe/London.</div>
+                                        >
+                                            {timeZoneOptions.map((timeZone) => (
+                                                <option value={timeZone} key={timeZone}>{timeZone}</option>
+                                            ))}
+                                            {!timeZoneOptions.includes(form.timeZone) && (
+                                                <option value={form.timeZone}>{form.timeZone}</option>
+                                            )}
+                                        </select>
+                                        <div className="form-text">Scheduled hours use the selected time zone.</div>
                                     </div>
                                     <div className="col-md-6">
                                         <label className="form-label">Allowed sending hours</label>
@@ -235,32 +258,6 @@ export default function SmsSetting() {
                                     </div>
                                     <div className="form-text">Leave all days unchecked to allow messages every day.</div>
                                 </fieldset>
-                                <div className="form-check form-switch mt-4">
-                                    <input
-                                        id="sms-public-holidays"
-                                        className="form-check-input"
-                                        type="checkbox"
-                                        role="switch"
-                                        checked={form.sendOnPublicHolidays}
-                                        onChange={(event) => updateForm("sendOnPublicHolidays", event.target.checked)}
-                                    />
-                                    <label className="form-check-label" htmlFor="sms-public-holidays">
-                                        Allow messages on public holidays
-                                    </label>
-                                </div>
-                                <div className="form-check form-switch mt-3">
-                                    <input
-                                        id="sms-calendar-events"
-                                        className="form-check-input"
-                                        type="checkbox"
-                                        role="switch"
-                                        checked={form.sendOnCalendarEvents}
-                                        onChange={(event) => updateForm("sendOnCalendarEvents", event.target.checked)}
-                                    />
-                                    <label className="form-check-label" htmlFor="sms-calendar-events">
-                                        Allow messages for scheduled calendar events
-                                    </label>
-                                </div>
                             </div>
                         </div>
                     </div>

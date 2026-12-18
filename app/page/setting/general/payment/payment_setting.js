@@ -1,37 +1,38 @@
-import Image from 'next/image';
+'use client'
+
+import React from "react";
+import GeneralSettingsForm from "../general_settings_form";
+
+const defaults = { paymentReceivedSmsEnabled: false };
 
 export default function PaymentSetting() {
     return (
-        <>
-            <div style={{ marginTop: "10px" }} className="row">
-                {/* Notification settings */}
-
-                <div className="col-xl-6">
-                    <div className="card">
-                        <div className="card-body">
-                            <h6 className="tc-card-header">Notifications</h6>
-                            <hr />
-                            <form>
-                                <div className="row mb-3">
-                                    <label htmlFor="#" className="col-sm-9 col-form-label">Send SMS to client when payments are received?</label>
-                                    <div className="col-sm-3">
-                                        <div className="form-check">
-                                            <input className="form-check-input" type="checkbox" id="sendPaymentSms" />
-                                        </div>
-
-                                    </div>
+        <GeneralSettingsForm section="payment" title="Payment settings" defaults={defaults}>
+            {({ form, setValue }) => (
+                <div className="row g-3">
+                    <div className="col-xl-6">
+                        <div className="card h-100">
+                            <div className="card-body">
+                                <h6 className="tc-card-header">Payment notifications</h6>
+                                <hr />
+                                <div className="form-check form-switch">
+                                    <input
+                                        id="payment-received-sms"
+                                        className="form-check-input"
+                                        type="checkbox"
+                                        role="switch"
+                                        checked={form.paymentReceivedSmsEnabled}
+                                        onChange={(event) => setValue("paymentReceivedSmsEnabled", event.target.checked)}
+                                    />
+                                    <label className="form-check-label" htmlFor="payment-received-sms">
+                                        Send an SMS to the client when a payment is received
+                                    </label>
                                 </div>
-                            </form>
+                            </div>
                         </div>
                     </div>
                 </div>
-                {/* end Notification settings */}
-            </div>
-
-            {/* Receipt template settings */}
-            
-            {/* End receipt template settings */}
-
-        </>
+            )}
+        </GeneralSettingsForm>
     );
 }

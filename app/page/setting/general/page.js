@@ -27,8 +27,9 @@ const Page = () => {
                             <h5 className="card-title">General System Settings</h5>
 
                             <ul className="nav nav-tabs nav-tabs-bordered d-flex" id="borderedTabJustified" role="tablist">
+
                                 <li className="nav-item flex-fill" role="presentation">
-                                    <button className="nav-link w-100" id="proposal-tab" data-bs-toggle="tab" data-bs-target="#bordered-justified-proposal" type="button" role="tab" aria-controls="proposal" aria-selected="false">Proposal</button>
+                                    <button className="nav-link active w-100" id="proposal-tab" data-bs-toggle="tab" data-bs-target="#bordered-justified-proposal" type="button" role="tab" aria-controls="bordered-justified-proposal" aria-selected="true">Proposal</button>
                                 </li>
                                 <li className="nav-item flex-fill" role="presentation">
                                     <button className="nav-link w-100" id="policy-tab" data-bs-toggle="tab" data-bs-target="#bordered-justified-policy" type="button" role="tab" aria-controls="policy" aria-selected="false">Policy</button>
@@ -49,7 +50,7 @@ const Page = () => {
                             </ul>
                             <div className="tab-content pt-2" id="borderedTabJustifiedContent">
                                 
-                                <div className="tab-pane fade" id="bordered-justified-proposal" role="tabpanel" aria-labelledby="proposal-tab">
+                                <div className="tab-pane fade show active" id="bordered-justified-proposal" role="tabpanel" aria-labelledby="proposal-tab">
                                     <ProposalSetting />
                                 </div>
                                 <div className="tab-pane fade" id="bordered-justified-policy" role="tabpanel" aria-labelledby="policy-tab">
