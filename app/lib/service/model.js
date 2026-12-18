@@ -398,6 +398,24 @@ export const deleteCalendarEvent = async (id) => {
     return await dataDeleteById(`${eventCalendarUrl}/events/${id}`, "calendar event delete");
 }
 
+const smsSettingsUrl = `${baseServerUrl}/user-service/api/v1/sms-settings`;
+
+export const getSmsSettings = async () => {
+    return await dataFetch(smsSettingsUrl, "SMS settings");
+}
+
+export const createSmsSettings = async (data) => {
+    return await dataPost(smsSettingsUrl, data, "SMS settings create", "POST");
+}
+
+export const updateSmsSettings = async (id, data) => {
+    return await dataPost(`${smsSettingsUrl}/${id}`, data, "SMS settings update", "PUT");
+}
+
+export const deleteSmsSettings = async (id) => {
+    return await dataDeleteById(`${smsSettingsUrl}/${id}`, "SMS settings delete");
+}
+
 export const fetchSearchedContacts = async (keyword) => {
     return await dataPost(`${baseServerUrl}/contact-service/api/v1/contact/search?keyword=${keyword}`, [], "contact search", "POST");
 };
