@@ -15,6 +15,7 @@ import {
     getSmsCampaigns,
     getSmsSettings,
     getSmsTemplates,
+    runSmsScheduler,
     scheduleSmsCampaign,
     sendSmsCampaign,
     updateSmsTemplate
@@ -339,6 +340,23 @@ const Page = () => {
 
     const requestConfirmation = (details) => setConfirmation(details);
 
+    const requestSchedulerRun = () => {
+        requestConfirmation({
+            title: "Run SMS scheduler?",
+            message: "Check today's enabled birthday and policy expiry reminders and all due scheduled SMS. Sending windows and blocked days still apply. Sent, queued or uncertain messages will not be resent; confirmed rejections and messages known not to have been submitted may be retried.",
+            confirmLabel: "Run scheduler",
+            confirmVariant: "primary",
+            onConfirm: async () => {
+                setPageError("");
+                setNotice("");
+                const result = await runSmsScheduler();
+                if (getApiError(result)) throw new Error(getApiError(result));
+                setNotice(result?.message || "Scheduler run completed. Check campaign history for delivery results.");
+                await refreshCampaigns();
+            }
+        });
+    };
+
     const runConfirmation = async () => {
         if (!confirmation) return;
         setConfirmationBusy(true);
@@ -592,6 +610,14 @@ const Page = () => {
             {smsSettings && !smsSettings.enabled && <div className="alert alert-warning">
                 SMS delivery is turned off for this organization.
             </div>}
+
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <small className="text-muted">Run today's reminders and due scheduled SMS. Delivery rules still apply. Check campaign history for failures or messages stuck in Sending.</small>
+                <button type="button" className="btn btn-outline-primary" onClick={requestSchedulerRun}
+                    disabled={loading || confirmationBusy || !smsCanSend}>
+                    Run SMS scheduler
+                </button>
+            </div>
 
             <div className="card">
                 <div className="card-body">

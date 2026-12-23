@@ -494,6 +494,10 @@ export const scheduleSmsCampaign = async (data) => {
     return await dataPost(`${smsUrl}/campaigns/scheduled`, data, "SMS campaign schedule", "POST");
 }
 
+export const runSmsScheduler = async () => {
+    return await dataPost(`${smsUrl}/scheduler/run`, {}, "SMS scheduler run", "POST");
+}
+
 export const cancelSmsCampaign = async (id) => {
     return await dataDeleteById(`${smsUrl}/campaigns/${id}`, "SMS campaign cancel");
 }
