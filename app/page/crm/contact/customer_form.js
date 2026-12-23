@@ -231,7 +231,7 @@ export default function CustomerForm({
                 </div>
                 <div className="col-md-4">
                     <label className="form-label" htmlFor="contact-second-name">Second Name</label>
-                    <input type="text" 
+                    <input type="text"
                         id="contact-second-name"
                         value={secondName}
                         onChange={(event) => setSecondName(event.target.value)}
@@ -381,8 +381,14 @@ export default function CustomerForm({
 
                         </div>
                     </div>
-                    <h6 className="tc-card-header mt-3">Scanned file copies</h6>
-                    <hr />
+                    {
+                        isUserPage ?
+                            <>
+                                <h6 className="tc-card-header mt-3">Scanned file copies</h6>
+                                <hr />
+                            </> : ""
+                    }
+
                     {filePreviews.length > 0 && (
                         <div className="row">
                             {filePreviews.map((preview) => (
@@ -471,7 +477,7 @@ export default function CustomerForm({
                                         </div>
                                     );
                                 })}
-                            </div>
+                        </div>
                     )}
                 </div>
             </div>
