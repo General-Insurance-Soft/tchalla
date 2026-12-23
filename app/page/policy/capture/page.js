@@ -155,7 +155,7 @@ const Page = () => {
     return (
         <>
             <div className="pagetitle">
-                <h1>Policy</h1>
+                <h1>Capture Policy</h1>
                 <nav>
                     <ol className="breadcrumb">
                         <li className="breadcrumb-item"><a href="index.html">Home</a></li>

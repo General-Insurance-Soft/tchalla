@@ -561,6 +561,7 @@ const Page = () => {
     const bulkCampaigns = campaigns.filter((campaign) => campaign.type === "BULK");
     const scheduledCampaigns = campaigns.filter((campaign) => campaign.type === "SCHEDULED");
     const defaultTimeZone = smsSettings?.timeZone || "Africa/Nairobi";
+    const smsCanSend = !smsSettings || smsSettings.enabled;
     const pickerRecipients = pickerTarget === "bulk" ? bulkRecipients : scheduleRecipients;
 
     return (
@@ -581,8 +582,8 @@ const Page = () => {
                 {notice}
                 <button type="button" className="btn-close" aria-label="Close" onClick={() => setNotice("")}></button>
             </div>}
-            {!smsSettings?.enabled && <div className="alert alert-warning">
-                SMS is disabled or not configured. Configure delivery settings under System Settings → General → SMS before sending or scheduling.
+            {smsSettings && !smsSettings.enabled && <div className="alert alert-warning">
+                SMS delivery is turned off for this organization.
             </div>}
 
             <div className="card">
@@ -688,7 +689,7 @@ const Page = () => {
                                     )}
                                     <div className="col-12 text-end">
                                         <button className="btn btn-primary" type="submit"
-                                            disabled={sending || groupLoading || !bulkRecipients.length || !smsSettings?.enabled}>
+                                            disabled={sending || groupLoading || !bulkRecipients.length || !smsCanSend}>
                                             {sending ? "Sending…" : `Send to ${bulkRecipients.length || 0} contacts`}
                                         </button>
                                     </div>
@@ -711,7 +712,7 @@ const Page = () => {
                         {!loading && activeTab === "schedule" && <section>
                             <h5 className="card-title">Create a scheduled SMS</h5>
                             <p className="text-muted">
-                                Messages are sent by the user-service scheduler and respect your configured send window and blocked weekdays.
+                                Messages are sent by the user-service scheduler. Configured quiet hours and blocked weekdays are respected when available.
                             </p>
                             <form onSubmit={submitSchedule}>
                                 <div className="row g-3">
@@ -760,7 +761,7 @@ const Page = () => {
                                                 {!availableTimeZones.includes(timeZone) && <option value={timeZone}>{timeZone}</option>}
                                                 {availableTimeZones.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
                                             </select>
-                                            <small className="text-muted">Default from SMS settings: {defaultTimeZone}</small>
+                                            <small className="text-muted">Default time zone: {defaultTimeZone}</small>
                                         </div>
                                         <div className="col-md-4">
                                             <label className="form-label" htmlFor="repeatFrequency">Repeat</label>
@@ -812,7 +813,7 @@ const Page = () => {
                                     </div>
                                     <div className="col-12 text-end">
                                         <button type="submit" className="btn btn-primary"
-                                            disabled={scheduling || !scheduleRecipients.length || !smsSettings?.enabled}>
+                                            disabled={scheduling || !scheduleRecipients.length || !smsCanSend}>
                                             {scheduling ? "Saving…" : "Save schedule"}
                                         </button>
                                     </div>

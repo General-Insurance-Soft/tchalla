@@ -6,14 +6,24 @@ import { useEffect, useRef } from "react";
 import * as echarts from 'echarts';
 
 
-export default function PieChart() {
+export default function PieChart({ data = [], height = 400 }) {
 
-    let pieChart = useRef(null);
+    const pieChart = useRef(null);
 
     useEffect(() => {
-        let myChart = echarts.init(pieChart.current);
+        const chart = echarts.init(pieChart.current);
+        const resize = () => chart.resize();
+        window.addEventListener("resize", resize);
+        return () => {
+            window.removeEventListener("resize", resize);
+            chart.dispose();
+        };
+    }, []);
 
-        myChart.setOption({
+    useEffect(() => {
+        const chart = echarts.getInstanceByDom(pieChart.current);
+        if (!chart) return;
+        chart.setOption({
             
             // title: {
             //     text: 'Referer of a Website',
@@ -31,27 +41,11 @@ export default function PieChart() {
                 name: 'Access From',
                 type: 'pie',
                 radius: '50%',
-                data: [{
-                    value: 1048,
-                    name: 'Milimani'
-                  },
-                  {
-                    value: 735,
-                    name: 'Naivasha'
-                  },
-                  {
-                    value: 580,
-                    name: 'Gilgil'
-                  },
-                  {
-                    value: 484,
-                    name: 'Lanet'
-                  },
-                  {
-                    value: 300,
-                    name: 'Racecourse'
-                  }
-                ],
+                label: {
+                  show: true,
+                  formatter: '{b}: {c}'
+                },
+                data: data,
                 emphasis: {
                   itemStyle: {
                     shadowBlur: 10,
@@ -60,12 +54,12 @@ export default function PieChart() {
                   }
                 }
               }]
-        });
-    }, [])
+        }, true);
+    }, [data])
 
     return (
         <>
-            <div  ref={pieChart} style={{ minHeight: "400px" }} className="echart"></div>
+            <div ref={pieChart} style={{ minHeight: `${height}px` }} className="echart"></div>
         </>
     );
 }

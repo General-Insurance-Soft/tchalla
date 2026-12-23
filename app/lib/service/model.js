@@ -507,6 +507,10 @@ export const fetchPolicyData = async (page, size) => {
     return await dataFetch(`${baseServerUrl}/policy-service/api/v1/policy/get-policies?page=${page}&size=${size}`, "policy list");
 }
 
+export const fetchActivePolicyContactIds = async () => {
+    return await dataFetch(`${baseServerUrl}/policy-service/api/v1/policy/active-contact-ids`, "active policy contact ids");
+}
+
 export const getPolicyByContact = async (id) => {
     return await dataFetch(`${baseServerUrl}/policy-service/api/v1/policy/get-by-contact?id=${id}`, "policy get by contact");
 }

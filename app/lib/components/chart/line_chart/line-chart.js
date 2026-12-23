@@ -6,32 +6,38 @@ import { useEffect, useRef } from "react";
 import * as echarts from 'echarts';
 
 
-export default function LineChart() {
+export default function LineChart({ data = [] }) {
 
-    let lineChart = useRef(null);
+    const lineChart = useRef(null);
 
     useEffect(() => {
-        let myChart = echarts.init(lineChart.current);
+        const chart = echarts.init(lineChart.current);
+        const resize = () => chart.resize();
+        window.addEventListener("resize", resize);
+        return () => {
+            window.removeEventListener("resize", resize);
+            chart.dispose();
+        };
+    }, []);
 
-        myChart.setOption({
+    useEffect(() => {
+        const chart = echarts.getInstanceByDom(lineChart.current);
+        if (!chart) return;
+        chart.setOption({
             //color: ['#80FFA5', '#00DDFF', '#37A2FF', '#FF0087', '#FFBF00'],
-            title: {
-                text: 'Claims per region - Top 3'
-            },
-            legend: {
-                data: ['Milimani', 'Race course', 'whitehouse']
-            },
+            title: { text: 'Business activity' },
+            legend: { data: ['Records'] },
             tooltip: {
                 trigger: 'axis'
             },
             xAxis: {
-                data: ['Jan - 24', 'Feb - 24', 'Mar - 24', 'APr - 24', 'May - 24']
+                data: data.map(item => item.month)
             },
             yAxis: {},
             series: [
                 {
-                    data: [15, 25, 18, 9, 15, 20],
-                    name: 'Milimani',
+                    data: data.map(item => item.count),
+                    name: 'Records',
                     type: 'line',
                     // stack: 'Y',
                     "smooth": true,
@@ -40,24 +46,10 @@ export default function LineChart() {
                             // {offset: 0, color: '#2378f7'},
                             ])
                     }
-                },
-                {
-                    data: [25, 15, 26, 5, 4, 3],
-                    name: 'Race course',
-                    type: 'line',
-                    // stack: 'Y',
-                    "smooth": true
-                },
-                {
-                    data: [10, 20, 15, 12, 8, 4],
-                    name: 'whitehouse',
-                    type: 'line',
-                    "smooth": true
-                    // stack: 'x'
                 }
             ]
-        });
-    }, [])
+        }, true);
+    }, [data])
 
     return (
         <>
