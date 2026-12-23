@@ -13,6 +13,7 @@ const ProposalForm = (
         secondName, setSecondName,
         thirdName, setThirdName,
         phoneNumber, setPhoneNumber,
+        dateOfBirth, setDateOfBirth,
         email, setEmail,
         gender, setGender,
         address, setAddress,
@@ -136,6 +137,8 @@ const ProposalForm = (
                                 setThirdName={setThirdName}
                                 phoneNumber={phoneNumber}
                                 setPhoneNumber={setPhoneNumber}
+                                dateOfBirth={dateOfBirth}
+                                setDateOfBirth={setDateOfBirth}
                                 email={email}
                                 setEmail={setEmail}
                                 gender={gender}

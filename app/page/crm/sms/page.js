@@ -558,7 +558,9 @@ const Page = () => {
         await loadEvents();
     };
 
-    const bulkCampaigns = campaigns.filter((campaign) => campaign.type === "BULK");
+    const bulkCampaigns = campaigns.filter((campaign) =>
+        campaign.type === "BULK" || campaign.type === "AUTOMATED"
+    );
     const scheduledCampaigns = campaigns.filter((campaign) => campaign.type === "SCHEDULED");
     const defaultTimeZone = smsSettings?.timeZone || "Africa/Nairobi";
     const smsCanSend = !smsSettings || smsSettings.enabled;
@@ -698,7 +700,7 @@ const Page = () => {
 
                             <hr className="my-4" />
                             <div className="d-flex justify-content-between align-items-center mt-4">
-                                <h5 className="mb-0">Recent bulk SMS campaigns</h5>
+                                <h5 className="mb-0">Recent bulk and reminder campaigns</h5>
                                 <button type="button" className="btn btn-outline-secondary btn-sm" onClick={refreshCampaigns}
                                     disabled={refreshingCampaigns}>
                                     {refreshingCampaigns ? "Refreshing…" : "Refresh"}

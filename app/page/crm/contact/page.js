@@ -32,6 +32,7 @@ const Page = () => {
     let [secondName, setSecondName] = useState('');
     let [thirdName, setThirdName] = useState('');
     let [phoneNumber, setPhoneNumber] = useState('');
+    let [dateOfBirth, setDateOfBirth] = useState('');
     let [email, setEmail] = useState('');
     let [gender, setGender] = useState('');
     let [address, setAddress] = useState('');
@@ -141,6 +142,7 @@ const Page = () => {
         setSecondName(row["second_name"]);
         setThirdName(row["last_name"]);
         setPhoneNumber(row["phone"]);
+        setDateOfBirth(row["date_of_birth"] || '');
         setEmail(row["email"]);
         setGender(row["gender"]);
         setAddress(row["address"].address);
@@ -170,6 +172,7 @@ const Page = () => {
         setSecondName('');
         setThirdName('');
         setPhoneNumber('');
+        setDateOfBirth('');
         setEmail('');
         setGender('');
         setAddress('');
@@ -205,6 +208,7 @@ const Page = () => {
             "gender": gender,
             "email": email,
             "phone": phoneNumber,
+            "date_of_birth": dateOfBirth || null,
             "id_number": identificationCardId,
             "address": {
                 "administrative_area": administrativeArea,
@@ -336,6 +340,8 @@ const Page = () => {
                                 setThirdName={setThirdName}
                                 phoneNumber={phoneNumber}
                                 setPhoneNumber={setPhoneNumber}
+                                dateOfBirth={dateOfBirth}
+                                setDateOfBirth={setDateOfBirth}
                                 email={email}
                                 setEmail={setEmail}
                                 gender={gender}
@@ -483,6 +489,8 @@ const Page = () => {
                                             setThirdName={setThirdName}
                                             phoneNumber={phoneNumber}
                                             setPhoneNumber={setPhoneNumber}
+                                            dateOfBirth={dateOfBirth}
+                                            setDateOfBirth={setDateOfBirth}
                                             email={email}
                                             setEmail={setEmail}
                                             gender={gender}

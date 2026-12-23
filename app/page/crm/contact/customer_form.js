@@ -15,6 +15,7 @@ export default function CustomerForm({
     secondName, setSecondName,
     thirdName, setThirdName,
     phoneNumber, setPhoneNumber,
+    dateOfBirth, setDateOfBirth,
     email, setEmail,
     gender, setGender,
     address, setAddress,
@@ -141,6 +142,7 @@ export default function CustomerForm({
             setSecondName('');
             setThirdName('');
             setPhoneNumber('');
+            setDateOfBirth('');
             setEmail('');
             setGender('');
             setAddress('');
@@ -218,7 +220,9 @@ export default function CustomerForm({
 
             <div className="row g-3">
                 <div className="col-md-4">
+                    <label className="form-label" htmlFor="contact-first-name">First Name</label>
                     <input type="text"
+                        id="contact-first-name"
                         value={firstName || ""}
                         onChange={(event) => setFirstName(event.target.value)}
                         className="form-control"
@@ -226,38 +230,60 @@ export default function CustomerForm({
 
                 </div>
                 <div className="col-md-4">
-                    <input type="text" value={secondName}
+                    <label className="form-label" htmlFor="contact-second-name">Second Name</label>
+                    <input type="text" 
+                        id="contact-second-name"
+                        value={secondName}
                         onChange={(event) => setSecondName(event.target.value)}
                         className="form-control"
                         placeholder="Second Name" />
                 </div>
                 <div className="col-md-4">
+                    <label className="form-label" htmlFor="contact-third-name">Third Name</label>
                     <input type="text"
+                        id="contact-third-name"
                         value={thirdName || ""}
                         onChange={(event) => setThirdName(event.target.value)}
                         className="form-control" placeholder="Third Name" />
 
                 </div>
                 <div className="col-md-4">
+                    <label className="form-label" htmlFor="contact-identification-card-id">ID/Passport No.</label>
                     <input
+                        id="contact-identification-card-id"
                         value={identificationCardId || ""}
                         onChange={(event) => setIdentificationCardId(event.target.value)}
                         type="text" className="form-control" placeholder="ID/Passport No." />
                 </div>
                 <div className="col-md-4">
+                    <label className="form-label" htmlFor="contact-phone-number">Phone Number</label>
                     <input
+                        id="contact-phone-number"
                         value={phoneNumber || ""}
                         onChange={(event) => setPhoneNumber(event.target.value)}
                         type="text" className="form-control" placeholder="Phone Number" />
                 </div>
                 <div className="col-md-4">
+                    <label className="form-label" htmlFor="contact-date-of-birth">Date of birth</label>
+                    <input
+                        id="contact-date-of-birth"
+                        type="date"
+                        value={dateOfBirth || ""}
+                        onChange={(event) => setDateOfBirth(event.target.value)}
+                        className="form-control"
+                    />
+                </div>
+                <div className="col-md-4">
+                    <label className="form-label" htmlFor="contact-email">Email</label>
                     <input type="email"
+                        id="contact-email"
                         value={email || ""}
                         onChange={(event) => setEmail(event.target.value)}
                         className="form-control" placeholder="Email" />
 
                 </div>
                 <div className="col-md-4">
+                    <label className="form-label" htmlFor="inputState">Gender</label>
                     <select id="inputState"
                         value={gender}
                         onChange={(event) => setGender(event.target.value)}
@@ -269,12 +295,15 @@ export default function CustomerForm({
                     </select>
                 </div>
                 <div className="col-md-4">
+                    <label className="form-label" htmlFor="contact-address">Address</label>
                     <input type="text"
+                        id="contact-address"
                         value={address || ""}
                         onChange={(event) => setAddress(event.target.value)}
                         className="form-control" placeholder="Address" />
                 </div>
                 <div className="col-md-4">
+                    <label className="form-label" htmlFor="inputState">Country</label>
                     <select value={countryCode}
                         onChange={(event) => setCountryCode(event.target.value)}
                         id="inputState" className="form-select"
@@ -291,6 +320,7 @@ export default function CustomerForm({
                     </select>
                 </div>
                 <div className="col-md-4">
+                    <label className="form-label" htmlFor="inputState">County</label>
                     <select id="inputState"
                         value={administrativeArea}
                         onChange={(event) => setAdministrativeArea(event.target.value)}
@@ -307,6 +337,7 @@ export default function CustomerForm({
                     </select>
                 </div>
                 <div className="col-md-4">
+                    <label className="form-label" htmlFor="customer-group">Customer Group</label>
                     <Select
                         id="customer-group"
                         isMulti
