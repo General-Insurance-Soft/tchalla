@@ -6,6 +6,7 @@ import { signIn, fetchUserData } from '../lib/service/auth';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
+import { appName } from '../lib/config';
 
 export default function LoginForm() {
 
@@ -99,7 +100,7 @@ export default function LoginForm() {
                                 <div className="d-flex justify-content-center py-4">
                                     <a href="index.html" className="logo d-flex align-items-center w-auto">
                                         <img src="assets/img/logo.png" alt="" />
-                                        <span className="d-none d-lg-block">GISCA</span>
+                                        <span className="d-none d-lg-block">{appName}</span>
                                     </a>
                                 </div>
 

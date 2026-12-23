@@ -3,6 +3,7 @@
 
 import "bootstrap-icons/font/bootstrap-icons.min.css";
 import "bootstrap/dist/css/bootstrap.min.css";
+import { appName } from '../lib/config';
 //import  "simple-datatables/dist/style.css"
 import "../globals.css";
 
@@ -14,7 +15,7 @@ export default function RootLayout({ children }) {
                 <meta charSet="utf-8" />
                 <meta content="width=device-width, initial-scale=1.0" name="viewport" />
 
-                <title>GISCA Insure- Insurance Agent Platform</title>
+                <title>{`${appName} Insure- Insurance Agent Platform`}</title>
                 <meta content="" name="description" />
                 <meta content="" name="keywords" />
 
@@ -45,7 +46,7 @@ export default function RootLayout({ children }) {
                 {/* <!-- ======= Footer ======= --> */}
                 <footer style={{"marginLeft" : "0px"}}  id="footer" className="footer">
                     <div className="copyright">
-                        &copy; Copyright <strong><span>GISCA</span></strong>. All Rights Reserved
+                        &copy; Copyright <strong><span>{appName}</span></strong>. All Rights Reserved
                     </div>
                 </footer>
                 {/* <!-- End Footer --> */}

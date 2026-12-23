@@ -22,6 +22,7 @@ import ReportSubMenu from "../lib/components/ui/menu/report/index";
 import SettingSubMenu from "../lib/components/ui/menu/setting/index";
 import { fetchUserData, validateToken } from '../lib/service/auth';
 import { clearApiCache } from '../lib/utils/util';
+import { appName } from '../lib/config';
 
 export default function RootLayout({ children }) {
 
@@ -78,7 +79,7 @@ export default function RootLayout({ children }) {
                             <meta charSet="utf-8" />
                             <meta content="width=device-width, initial-scale=1.0" name="viewport" />
 
-                            <title>GISCA Insure- Insurance Agent Platform</title>
+                            <title>{`${appName} Insure- Insurance Agent Platform`}</title>
                             <meta content="" name="description" />
                             <meta content="" name="keywords" />
 
@@ -114,7 +115,7 @@ export default function RootLayout({ children }) {
 
                                     <Link className="logo d-flex align-items-center" href="/">
                                         <img src="assets/img/logo.png" alt="" />
-                                        <span className="d-none d-lg-block">GISCA</span>
+                                        <span className="d-none d-lg-block">{appName}</span>
                                     </Link>
                                     <i className="bi bi-list toggle-sidebar-btn" ></i>
                                 </div>
@@ -426,7 +427,7 @@ export default function RootLayout({ children }) {
                             {/* <!-- ======= Footer ======= --> */}
                             <footer id="footer" className="footer">
                                 <div className="copyright">
-                                    &copy; Copyright <strong><span>GISCA</span></strong>. All Rights Reserved
+                                    &copy; Copyright <strong><span>{appName}</span></strong>. All Rights Reserved
                                 </div>
                             </footer>
                             {/* <!-- End Footer --> */}

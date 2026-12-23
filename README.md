@@ -2,6 +2,18 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next
 
 ## Getting Started
 
+Set `NEXT_PUBLIC_APP_NAME` to customize the name displayed in the application and
+browser title. It defaults to `GISCA`. For example, add
+`NEXT_PUBLIC_APP_NAME="Acme Insurance"` to `.env.local` before starting the
+development server or building the application. This public setting is embedded
+at build time, so production builds must be rebuilt when it changes.
+
+For Docker builds, pass it as a build argument:
+
+```bash
+docker build --build-arg NEXT_PUBLIC_APP_NAME="Acme Insurance" -t tchalla .
+```
+
 First, run the development server:
 
 ```bash
