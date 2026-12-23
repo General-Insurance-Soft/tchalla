@@ -221,22 +221,39 @@ export const fetchInsuranceCopanies = async () => {
     const cacheKey = `insutance-companies`;
     const cachedData = getFromCache(cacheKey);
 
-    if (cachedData) {
+    if (
+        cachedData
+        &&
+        (Array.isArray(cachedData)
+            && (cachedData.length != 0)
+        )
+    ) {
         console.log(`Cache hit for ${cacheKey}`);
         return cachedData;
     }
+
     const jsonData = await dataFetch(`${baseServerUrl}/reference-data-service/api/v1/insurance-company/get-insurance-companies`, "insurance companies");
     setCacheWithExpiry(cacheKey, jsonData); // Save to localStorage
 
-    return jsonData
+    if (Array.isArray(jsonData) && jsonData.length != 0) {
+        setCacheWithExpiry(cacheKey, jsonData); // Save to localStorage
+    }
 
+    return jsonData
 }
 
 export const fetchDocumentTypes = async () => {
+
     const cacheKey = `document-types`;
     const cachedData = getFromCache(cacheKey);
 
-    if (cachedData) {
+    if (
+        cachedData
+        &&
+        (Array.isArray(cachedData)
+            && (cachedData.length != 0)
+        )
+    ) {
         console.log(`Cache hit for ${cacheKey}`);
         return cachedData;
     }
@@ -244,15 +261,26 @@ export const fetchDocumentTypes = async () => {
     const jsonData = await dataFetch(`${baseServerUrl}/reference-data-service/api/v1/document-type/get-document-types`, "document types");
     setCacheWithExpiry(cacheKey, jsonData); // Save to localStorage
 
+    if (Array.isArray(jsonData) && jsonData.length != 0) {
+        setCacheWithExpiry(cacheKey, jsonData); // Save to localStorage
+    }
+
     return jsonData
 
 }
 
 export const fetchPolicies = async () => {
+    
     const cacheKey = `policies`;
     const cachedData = getFromCache(cacheKey);
 
-    if (cachedData) {
+    if (
+        cachedData
+        &&
+        (Array.isArray(cachedData)
+            && (cachedData.length != 0)
+        )
+    ) {
         console.log(`Cache hit for ${cacheKey}`);
         return cachedData;
     }
@@ -260,7 +288,12 @@ export const fetchPolicies = async () => {
     const jsonData = await dataFetch(`${baseServerUrl}/reference-data-service/api/v1/policy/get-policies`, "policies");
     setCacheWithExpiry(cacheKey, jsonData); // Save to localStorage
 
+    if (Array.isArray(jsonData) && jsonData.length != 0) {
+        setCacheWithExpiry(cacheKey, jsonData); // Save to localStorage
+    }
+
     return jsonData
+
 }
 
 export const fetchAdministrativeAreas = async () => {

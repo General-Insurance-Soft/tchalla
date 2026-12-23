@@ -5,6 +5,7 @@ import {
     createSmsSettings,
     deleteSmsSettings,
     getSmsSettings,
+    getSmsTemplates,
     updateSmsSettings
 } from "../../../../lib/service/model";
 
@@ -47,7 +48,9 @@ const createDefaultSettings = () => ({
     sendWindowEnd: "20:00",
     blockedDays: [],
     birthdayMessagesEnabled: false,
+    birthdayTemplateId: "",
     policyExpiryRemindersEnabled: false,
+    policyExpiryTemplateId: "",
     policyExpiryDaysBefore: 7,
     lowCreditAlertsEnabled: false,
     lowCreditThreshold: 100,
@@ -61,6 +64,8 @@ const getErrorMessage = (result, fallback) => result?.message || fallback;
 const settingsToForm = (settings) => ({
     ...createDefaultSettings(),
     ...settings,
+    birthdayTemplateId: settings.birthdayTemplateId ?? "",
+    policyExpiryTemplateId: settings.policyExpiryTemplateId ?? "",
     sendWindowStart: settings.sendWindowStart?.slice(0, 5) || "08:00",
     sendWindowEnd: settings.sendWindowEnd?.slice(0, 5) || "20:00",
     retentionDays: settings.retentionDays ?? 90,
@@ -70,6 +75,8 @@ const settingsToForm = (settings) => ({
 export default function SmsSetting() {
     const [form, setForm] = useState(createDefaultSettings);
     const [savedSettings, setSavedSettings] = useState(null);
+    const [templates, setTemplates] = useState([]);
+    const [templatesLoaded, setTemplatesLoaded] = useState(false);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [deleting, setDeleting] = useState(false);
@@ -80,7 +87,7 @@ export default function SmsSetting() {
     useEffect(() => {
         let isMounted = true;
         const loadSettings = async () => {
-            const result = await getSmsSettings();
+            const [result, templateResult] = await Promise.all([getSmsSettings(), getSmsTemplates()]);
             if (!isMounted) return;
             if (result?.message) {
                 setErrorMessage(result.message);
@@ -89,6 +96,12 @@ export default function SmsSetting() {
             } else if (result.length > 0) {
                 setSavedSettings(result[0]);
                 setForm(settingsToForm(result[0]));
+            }
+            if (Array.isArray(templateResult)) {
+                setTemplates(templateResult);
+                setTemplatesLoaded(true);
+            } else {
+                setErrorMessage(templateResult?.message || "Could not load SMS templates.");
             }
             setLoading(false);
         };
@@ -123,7 +136,9 @@ export default function SmsSetting() {
             sendWindowEnd: form.sendWindowEnd,
             blockedDays: form.blockedDays,
             birthdayMessagesEnabled: form.birthdayMessagesEnabled,
+            birthdayTemplateId: form.birthdayTemplateId ? Number(form.birthdayTemplateId) : null,
             policyExpiryRemindersEnabled: form.policyExpiryRemindersEnabled,
+            policyExpiryTemplateId: form.policyExpiryTemplateId ? Number(form.policyExpiryTemplateId) : null,
             policyExpiryDaysBefore: Number(form.policyExpiryDaysBefore),
             lowCreditAlertsEnabled: form.lowCreditAlertsEnabled,
             lowCreditThreshold: Number(form.lowCreditThreshold),
@@ -266,6 +281,7 @@ export default function SmsSetting() {
                             <div className="card-body">
                                 <h6 className="tc-card-header">Automated reminders</h6>
                                 <hr />
+                                <p className="form-text">Choose an existing template or use the default message. Create templates in <a href="/page/crm/sms">CRM → SMS</a>. Template changes apply to future reminders.</p>
                                 <div className="form-check form-switch mb-3">
                                     <input
                                         id="sms-birthday"
@@ -279,6 +295,20 @@ export default function SmsSetting() {
                                         Send birthday messages to clients
                                     </label>
                                 </div>
+                                {form.birthdayMessagesEnabled && (
+                                    <div className="ms-4 mb-3">
+                                        <label className="form-label" htmlFor="sms-birthday-template">Birthday SMS template</label>
+                                        <select id="sms-birthday-template" className="form-select"
+                                            value={form.birthdayTemplateId}
+                                            onChange={(event) => updateForm("birthdayTemplateId", event.target.value)}>
+                                            <option value="">Default birthday message</option>
+                                            {form.birthdayTemplateId && !templates.some((template) => String(template.id) === String(form.birthdayTemplateId)) &&
+                                                <option value={form.birthdayTemplateId}>Selected template unavailable</option>}
+                                            {templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}
+                                        </select>
+                                        <div className="form-text">Placeholders: [first_name], [middle_name], [last_name], [event_date] (birthday).</div>
+                                    </div>
+                                )}
                                 <div className="form-check form-switch mb-2">
                                     <input
                                         id="sms-policy-expiry"
@@ -294,6 +324,16 @@ export default function SmsSetting() {
                                 </div>
                                 {form.policyExpiryRemindersEnabled && (
                                     <div className="ms-4 mb-3">
+                                        <label className="form-label" htmlFor="sms-expiry-template">Policy expiry SMS template</label>
+                                        <select id="sms-expiry-template" className="form-select mb-2"
+                                            value={form.policyExpiryTemplateId}
+                                            onChange={(event) => updateForm("policyExpiryTemplateId", event.target.value)}>
+                                            <option value="">Default policy expiry message</option>
+                                            {form.policyExpiryTemplateId && !templates.some((template) => String(template.id) === String(form.policyExpiryTemplateId)) &&
+                                                <option value={form.policyExpiryTemplateId}>Selected template unavailable</option>}
+                                            {templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}
+                                        </select>
+                                        <div className="form-text mb-2">Placeholders: [first_name], [middle_name], [last_name], [policy_number], [event_date] (expiry date).</div>
                                         <label className="form-label" htmlFor="sms-expiry-days">Send before expiry</label>
                                         <div className="input-group">
                                             <input
@@ -413,7 +453,7 @@ export default function SmsSetting() {
                     </div>
                     <div className="col-12 d-flex flex-wrap justify-content-between gap-2">
                         <div className="d-flex gap-2">
-                            <button className="btn btn-primary" type="submit" disabled={saving}>
+                            <button className="btn btn-primary" type="submit" disabled={saving || !templatesLoaded}>
                                 {saving ? "Saving…" : savedSettings ? "Save changes" : "Save SMS settings"}
                             </button>
                             {savedSettings && (

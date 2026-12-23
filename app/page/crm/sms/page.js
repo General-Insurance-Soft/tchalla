@@ -118,6 +118,8 @@ const Page = () => {
     const [contactPageCount, setContactPageCount] = useState(0);
     const [bulkRecipientMode, setBulkRecipientMode] = useState("contacts");
     const [selectedContactGroupId, setSelectedContactGroupId] = useState("");
+    const [scheduleRecipientMode, setScheduleRecipientMode] = useState("contacts");
+    const [scheduleContactGroupId, setScheduleContactGroupId] = useState("");
     const [groupLoading, setGroupLoading] = useState(false);
 
     const [bulkName, setBulkName] = useState("");
@@ -233,9 +235,11 @@ const Page = () => {
         setContactGroups(Array.isArray(result?.data) ? result.data : []);
     };
 
-    const loadGroupContacts = async (groupId) => {
-        setSelectedContactGroupId(groupId);
-        setBulkRecipients([]);
+    const loadGroupContacts = async (groupId, target = "bulk") => {
+        const setGroupId = target === "bulk" ? setSelectedContactGroupId : setScheduleContactGroupId;
+        const setRecipients = target === "bulk" ? setBulkRecipients : setScheduleRecipients;
+        setGroupId(groupId);
+        setRecipients([]);
         setGroupError("");
         if (!groupId) return;
 
@@ -272,7 +276,7 @@ const Page = () => {
         const validRecipients = groupContacts
             .filter((contact) => contact.phone)
             .map(toRecipient);
-        setBulkRecipients(validRecipients);
+        setRecipients(validRecipients);
         if (validRecipients.length !== ids.length) {
             setGroupError(`${validRecipients.length} of ${ids.length} group members have a valid mobile number and can receive this SMS.`);
         }
@@ -454,6 +458,7 @@ const Page = () => {
         setRepeatFrequency("ONCE");
         setCalendarEventId("");
         setScheduleRecipients([]);
+        setScheduleContactGroupId("");
         await refreshCampaigns();
     };
 
@@ -639,6 +644,7 @@ const Page = () => {
                                         <label className="form-label d-block">Recipients</label>
                                         <div className="form-check form-check-inline">
                                             <input id="bulkContactMode" type="radio" name="bulkRecipientMode" className="form-check-input"
+                                                disabled={groupLoading}
                                                 checked={bulkRecipientMode === "contacts"}
                                                 onChange={() => {
                                                     setBulkRecipientMode("contacts");
@@ -649,6 +655,7 @@ const Page = () => {
                                         </div>
                                         <div className="form-check form-check-inline">
                                             <input id="bulkGroupMode" type="radio" name="bulkRecipientMode" className="form-check-input"
+                                                disabled={groupLoading}
                                                 checked={bulkRecipientMode === "group"}
                                                 onChange={() => {
                                                     setBulkRecipientMode("group");
@@ -810,12 +817,61 @@ const Page = () => {
                                         <small className="text-muted">A recurring calendar event triggers this SMS once per event occurrence. Public holidays are not selected automatically.</small>
                                     </div>}
                                     <div className="col-12">
-                                        <button type="button" className="btn btn-outline-primary" onClick={() => openContactPicker("schedule")}>Choose contacts</button>
-                                        <span className="ms-2">{scheduleRecipients.length} contact{scheduleRecipients.length === 1 ? "" : "s"} selected</span>
+                                        <label className="form-label d-block">Recipients</label>
+                                        <div className="form-check form-check-inline">
+                                            <input id="scheduleContactMode" type="radio" name="scheduleRecipientMode" className="form-check-input"
+                                                disabled={groupLoading} checked={scheduleRecipientMode === "contacts"}
+                                                onChange={() => {
+                                                    setScheduleRecipientMode("contacts");
+                                                    setScheduleContactGroupId("");
+                                                    setScheduleRecipients([]);
+                                                    setGroupError("");
+                                                }} />
+                                            <label className="form-check-label" htmlFor="scheduleContactMode">Select contacts</label>
+                                        </div>
+                                        <div className="form-check form-check-inline">
+                                            <input id="scheduleGroupMode" type="radio" name="scheduleRecipientMode" className="form-check-input"
+                                                disabled={groupLoading} checked={scheduleRecipientMode === "group"}
+                                                onChange={() => {
+                                                    setScheduleRecipientMode("group");
+                                                    setScheduleContactGroupId("");
+                                                    setScheduleRecipients([]);
+                                                    setGroupError("");
+                                                }} />
+                                            <label className="form-check-label" htmlFor="scheduleGroupMode">Choose a contact group</label>
+                                        </div>
                                     </div>
+                                    {scheduleRecipientMode === "contacts" ? (
+                                        <div className="col-12">
+                                            <button type="button" className="btn btn-outline-primary" onClick={() => openContactPicker("schedule")}>Choose contacts</button>
+                                            <span className="ms-2">{scheduleRecipients.length} contact{scheduleRecipients.length === 1 ? "" : "s"} selected</span>
+                                            {scheduleRecipients.length > 0 && <button type="button" className="btn btn-link text-danger"
+                                                onClick={() => setScheduleRecipients([])}>Clear selection</button>}
+                                        </div>
+                                    ) : (
+                                        <div className="col-md-8">
+                                            <label className="form-label" htmlFor="scheduleContactGroup">Contact group</label>
+                                            <div className="input-group">
+                                                <select id="scheduleContactGroup" className="form-select" value={scheduleContactGroupId}
+                                                    onChange={(event) => loadGroupContacts(event.target.value, "schedule")} disabled={groupLoading}>
+                                                    <option value="">Choose a contact group</option>
+                                                    {contactGroups.map((group) => <option key={group.id} value={group.id}>
+                                                        {group.name} ({group.contactCount} members)
+                                                    </option>)}
+                                                </select>
+                                                <button type="button" className="btn btn-outline-secondary" onClick={refreshContactGroups}
+                                                    disabled={groupLoading} aria-label="Refresh contact groups">Refresh groups</button>
+                                            </div>
+                                            <div className="form-text">
+                                                {groupLoading ? "Loading group members…" : `${scheduleRecipients.length} eligible group member${scheduleRecipients.length === 1 ? "" : "s"} selected`}
+                                            </div>
+                                            <div className="form-text">The group membership is saved when you schedule the campaign.</div>
+                                            {groupError && <div className="form-text text-danger">{groupError}</div>}
+                                        </div>
+                                    )}
                                     <div className="col-12 text-end">
                                         <button type="submit" className="btn btn-primary"
-                                            disabled={scheduling || !scheduleRecipients.length || !smsCanSend}>
+                                            disabled={scheduling || groupLoading || !scheduleRecipients.length || !smsCanSend}>
                                             {scheduling ? "Saving…" : "Save schedule"}
                                         </button>
                                     </div>
@@ -859,7 +915,7 @@ const Page = () => {
                                     <label className="form-label" htmlFor="templateMessage">Message</label>
                                     <textarea id="templateMessage" className="form-control" rows={4} maxLength={1600}
                                         value={templateMessage} onChange={(event) => setTemplateMessage(event.target.value)} required />
-                                    <small className="text-muted">Placeholders: {PLACEHOLDERS}</small>
+                                    <small className="text-muted">Placeholders: {PLACEHOLDERS}. For policy expiry reminders, [policy_number] is also available and [event_date] is the expiry date.</small>
                                 </div>
                                 <div className="col-12 text-end">
                                     {templateId && <button type="button" className="btn btn-secondary me-2" onClick={resetTemplateForm}>Cancel edit</button>}
