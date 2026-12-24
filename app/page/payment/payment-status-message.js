@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 
-const PaymentStatusModal = forwardRef(({ messageStatus }, ref) => {
+const PaymentStatusModal = forwardRef(function PaymentStatusModal({ messageStatus }, ref) {
     return (
         <div ref={ref} className="modal fade" id="paymentStatusModal" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex="-1" aria-labelledby="paymentStatusModalLabel" aria-hidden="true">
             <div className="modal-dialog modal-dialog-centered">

@@ -46,6 +46,7 @@ export default function Notifications() {
     useEffect(() => {
         if (!selected) return;
         const previousFocus = document.activeElement;
+        const bell = bellRef.current;
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         modalRef.current?.focus();
@@ -70,7 +71,7 @@ export default function Notifications() {
             document.removeEventListener("keydown", handleKeyDown);
             document.body.style.overflow = previousOverflow;
             if (previousFocus?.isConnected) previousFocus.focus();
-            else bellRef.current?.focus();
+            else bell?.focus();
         };
     }, [selected]);
 

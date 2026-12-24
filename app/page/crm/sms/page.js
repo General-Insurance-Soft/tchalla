@@ -612,7 +612,7 @@ const Page = () => {
             </div>}
 
             <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <small className="text-muted">Run today's reminders and due scheduled SMS. Delivery rules still apply. Check campaign history for failures or messages stuck in Sending.</small>
+                <small className="text-muted">Run today&apos;s reminders and due scheduled SMS. Delivery rules still apply. Check campaign history for failures or messages stuck in Sending.</small>
                 <button type="button" className="btn btn-outline-primary" onClick={requestSchedulerRun}
                     disabled={loading || confirmationBusy || !smsCanSend}>
                     Run SMS scheduler

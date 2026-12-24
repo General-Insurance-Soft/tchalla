@@ -20,7 +20,7 @@ export default function ClaimLoader({ action, selectedContactClaims, fetchSubCla
                             {
                                 selectedContactClaims.map((claim, index) => {
                                     return (
-                                        <option key={index} value={claim.id}>"Ref: " {claim.claim_number} " date: " {claim.claim_date}</option>
+                                        <option key={index} value={claim.id}>&quot;Ref: &quot; {claim.claim_number} &quot; date: &quot; {claim.claim_date}</option>
                                     );
                                 })
                             }

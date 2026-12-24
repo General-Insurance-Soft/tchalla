@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 
-const ProposalStatusModal = forwardRef(({ messageStatus }, ref) => {
+const ProposalStatusModal = forwardRef(function ProposalStatusModal({ messageStatus }, ref) {
     return (
         <div ref={ref} className="modal fade" id="proposalStatusModal" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex="-1" aria-labelledby="proposalStatusModalModalLabel" aria-hidden="true">
             <div className="modal-dialog modal-dialog-centered">

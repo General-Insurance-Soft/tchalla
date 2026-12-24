@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 
-const PolicyStatusModal = forwardRef(({ messageStatus }, ref) => {
+const PolicyStatusModal = forwardRef(function PolicyStatusModal({ messageStatus }, ref) {
     return (
         <div ref={ref} className="modal fade" id="policyStatusModal" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex="-1" aria-labelledby="policyStatusModalLabel" aria-hidden="true">
             <div className="modal-dialog modal-dialog-centered">

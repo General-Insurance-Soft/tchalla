@@ -20,7 +20,7 @@ export default function ProposalLoader({action, selectedContactProposals, fetchS
                             {
                                 selectedContactProposals.map((proposal, index) => {
                                     return (
-                                        <option key={index} value={proposal.id}>"Ref: " {proposal.reference_number} " date: " {proposal.start_date}</option>
+                                        <option key={index} value={proposal.id}>&quot;Ref: &quot; {proposal.reference_number} &quot; date: &quot; {proposal.start_date}</option>
                                     );
                                 })
                             }
