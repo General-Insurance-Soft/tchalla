@@ -466,6 +466,16 @@ export const deleteSmsSettings = async (id) => {
 
 const smsUrl = `${baseServerUrl}/user-service/api/v1/sms`;
 
+const notificationsUrl = `${baseServerUrl}/user-service/api/v1/notifications`;
+
+export const getNotifications = async () => {
+    return await dataFetch(notificationsUrl, "Notifications");
+}
+
+export const markNotificationsRead = async (keys) => {
+    return await dataPost(`${notificationsUrl}/read`, { keys }, "Mark notifications read", "POST");
+}
+
 export const getSmsTemplates = async () => {
     return await dataFetch(`${smsUrl}/templates`, "SMS templates");
 }

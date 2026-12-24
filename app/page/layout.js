@@ -23,6 +23,7 @@ import SettingSubMenu from "../lib/components/ui/menu/setting/index";
 import { fetchUserData, validateToken } from '../lib/service/auth';
 import { clearApiCache } from '../lib/utils/util';
 import { appName } from '../lib/config';
+import Notifications from '../lib/components/ui/notifications';
 
 export default function RootLayout({ children }) {
 
@@ -139,83 +140,7 @@ export default function RootLayout({ children }) {
                                         </li>
                                         {/*  <!-- End Search Icon-->  */}
 
-                                        <li className="nav-item dropdown">
-
-                                            <a className="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
-                                                <i className="bi bi-bell"></i>
-                                                <span className="badge bg-primary badge-number">4</span>
-                                            </a>
-                                            {/*  <!-- End Notification Icon -->  */}
-
-                                            <ul className="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications">
-                                                <li className="dropdown-header">
-                                                    You have 4 new notifications
-                                                    <a href="#"><span className="badge rounded-pill bg-primary p-2 ms-2">View all</span></a>
-                                                </li>
-                                                <li>
-                                                    <hr className="dropdown-divider" />
-                                                </li>
-
-                                                <li className="notification-item">
-                                                    <i className="bi bi-exclamation-circle text-warning"></i>
-                                                    <div>
-                                                        <h4>System maintanance</h4>
-                                                        <p>There will be a system update on 25th</p>
-                                                        <p>30 min. ago</p>
-                                                    </div>
-                                                </li>
-
-                                                <li>
-                                                    <hr className="dropdown-divider" />
-                                                </li>
-
-                                                <li className="notification-item">
-                                                    <i className="bi bi-x-circle text-danger"></i>
-                                                    <div>
-                                                        <h4>Storage</h4>
-                                                        <p>20 GB used for stored files</p>
-                                                        <p>1 hr. ago</p>
-                                                    </div>
-                                                </li>
-
-                                                <li>
-                                                    <hr className="dropdown-divider" />
-                                                </li>
-
-                                                <li className="notification-item">
-                                                    <i className="bi bi-check-circle text-success"></i>
-                                                    <div>
-                                                        <h4>Upcoming Holiday</h4>
-                                                        <p>Upcoming national holiday, engage your customers</p>
-                                                        <p>2 hrs. ago</p>
-                                                    </div>
-                                                </li>
-
-                                                <li>
-                                                    <hr className="dropdown-divider" />
-                                                </li>
-
-                                                <li className="notification-item">
-                                                    <i className="bi bi-info-circle text-primary"></i>
-                                                    <div>
-                                                        <h4>SMS credits</h4>
-                                                        <p>Running low of SMS credits</p>
-                                                        <p>4 hrs. ago</p>
-                                                    </div>
-                                                </li>
-
-                                                <li>
-                                                    <hr className="dropdown-divider" />
-                                                </li>
-                                                <li className="dropdown-footer">
-                                                    <a href="#">Show all notifications</a>
-                                                </li>
-
-                                            </ul>
-                                            {/*  <!-- End Notification Dropdown Items -->  */}
-
-                                        </li>
-                                        {/*  <!-- End Notification Nav -->  */}
+                                        <Notifications />
 
                                         <li className="nav-item dropdown">
 
